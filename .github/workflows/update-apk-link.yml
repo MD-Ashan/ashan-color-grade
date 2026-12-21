@@ -1,4 +1,4 @@
-name: Update APK download link
+name: Update website video tap
 
 on:
   workflow_dispatch:
@@ -11,14 +11,16 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Point website download to the v7.0 release
+      - name: Fix demo video mime and tap to play or pause
         run: |
-          sed -i 's|https://muse\.ai/files/[^"]*Ashan-Color-Grade-v7\.0\.apk|https://github.com/MD-Ashan/ashan-color-grade/releases/download/v7.0/Ashan-Color-Grade-v7.0.apk|' ashan-color-grade.html
-          grep -o 'APK_URL: "[^"]*"' ashan-color-grade.html
+          sed -i 's|<video id="demo" src="data:application/octet-stream;base64,|<video id="demo" src="data:video/mp4;base64,|' ashan-color-grade.html
+          sed -i 's|vbtn.onclick=function()|demo.onclick=vbtn.onclick=function()|' ashan-color-grade.html
+          grep -o 'data:video/mp4' ashan-color-grade.html
+          grep -o 'demo.onclick=vbtn.onclick' ashan-color-grade.html
       - name: Commit the change
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add ashan-color-grade.html
-          git diff --cached --quiet || git commit -m "Point website APK download to v7.0 release"
+          git diff --cached --quiet || git commit -m "Fix website demo video tap to play"
           git push
